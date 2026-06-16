@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahil Fitness — Reels Auto-Post System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --black: #0A0A0A;
+  --gold: #C9A84C;
+  --gold-dim: #9a7a2e;
+  --gold-bg: rgba(201,168,76,0.08);
+  --white: #F5F5F5;
+  --grey: #1a1a1a;
+  --grey2: #2a2a2a;
+  --grey3: #333;
+  --red: #C8102E;
+  --green: #00c864;
+  --yellow: #ffc800;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--black); color: var(--white); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+/* ── Header ── */
+header { background: var(--grey); border-bottom: 2px solid var(--gold); padding: 14px 24px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100; }
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--gold); letter-spacing: 2px; }
+.logo span { color: var(--white); }
+.header-sub { font-size: 11px; color: #666; margin-top: 1px; }
+.badge { background: var(--gold); color: var(--black); font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px; }
+.header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+/* ── Stats ── */
+.stats-bar { display: flex; gap: 10px; padding: 14px 24px; background: var(--grey); border-bottom: 1px solid var(--grey2); overflow-x: auto; }
+.stat-card { background: var(--black); border: 1px solid var(--grey2); border-radius: var(--radius); padding: 10px 18px; min-width: 110px; flex: 1; text-align: center; }
+.stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 34px; color: var(--gold); line-height: 1; }
+.stat-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.stat-card.s-ready .stat-num { color: var(--green); }
+.stat-card.s-draft .stat-num { color: var(--yellow); }
+.stat-card.s-posted .stat-num { color: #666; }
+
+/* ── Tabs ── */
+.tab-nav { display: flex; gap: 2px; padding: 0 24px; background: var(--grey); border-bottom: 1px solid var(--grey2); overflow-x: auto; }
+.tab-btn { background: transparent; border: none; border-bottom: 2px solid transparent; color: #666; font-size: 13px; font-weight: 600; padding: 10px 16px; cursor: pointer; font-family: inherit; transition: all .2s; white-space: nowrap; }
+.tab-btn:hover { color: var(--white); }
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.tab-inner { max-width: 920px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; font-family: inherit; letter-spacing: .3px; transition: all .2s; }
+.btn-gold { background: var(--gold); color: var(--black); }
+.btn-gold:hover { background: #e0b84a; }
+.btn-outline { background: transparent; border: 1px solid var(--gold-dim); color: var(--gold); }
+.btn-outline:hover { border-color: var(--gold); background: var(--gold-bg); }
+.btn-ghost { background: var(--grey2); border: 1px solid var(--grey3); color: #aaa; }
+.btn-ghost:hover { color: var(--white); border-color: #555; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-danger { background: rgba(200,16,46,.15); border: 1px solid var(--red); color: #ff4d6d; }
+.btn-danger:hover { background: rgba(200,16,46,.25); }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--grey2); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+thead { background: var(--gold); }
+thead th { padding: 10px 12px; text-align: left; font-weight: 700; font-size: 11px; color: var(--black); letter-spacing: .5px; white-space: nowrap; }
+tbody tr { border-bottom: 1px solid var(--grey2); transition: background .15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--grey); }
+tbody td { padding: 10px 12px; color: #ccc; vertical-align: middle; }
+.col-date { color: var(--gold); font-weight: 600; white-space: nowrap; }
+.col-caption { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #aaa; cursor: help; }
+.link-pill { color: var(--gold); text-decoration: none; font-size: 11px; background: var(--gold-bg); border: 1px solid var(--gold-dim); padding: 2px 8px; border-radius: 4px; }
+.no-link { color: #444; }
+
+/* ── Status ── */
+.col-status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+.s-ready { background: rgba(0,200,100,.15); color: var(--green); border: 1px solid var(--green); }
+.s-draft { background: rgba(255,200,0,.1); color: var(--yellow); border: 1px solid var(--yellow); }
+.s-posted { background: rgba(100,100,100,.2); color: #777; border: 1px solid #444; }
+
+/* ── Type badges ── */
+.type-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.t-workout { background: rgba(255,100,50,.15); color: #ff6432; border: 1px solid #ff6432; }
+.t-client { background: rgba(100,200,100,.12); color: #64c864; border: 1px solid #64c864; }
+.t-hiit { background: rgba(100,150,255,.12); color: #6496ff; border: 1px solid #6496ff; }
+.t-inbody { background: rgba(200,100,200,.12); color: #c864c8; border: 1px solid #c864c8; }
+.t-nutrition { background: rgba(100,200,200,.12); color: #64c8c8; border: 1px solid #64c8c8; }
+.t-motivational { background: rgba(255,200,50,.12); color: #ffc832; border: 1px solid #ffc832; }
+.t-default { background: rgba(150,150,150,.12); color: #aaa; border: 1px solid #666; }
+
+/* ── Row quick-actions ── */
+.row-actions { display: flex; gap: 4px; }
+.icon-btn { background: var(--grey2); border: 1px solid var(--grey3); border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 13px; color: var(--white); transition: all .15s; }
+.icon-btn:hover { background: var(--grey3); }
+.icon-btn.off { opacity: .3; pointer-events: none; }
+.icon-btn-del:hover { background: rgba(200,16,46,.2); border-color: var(--red); }
+.status-group { display: flex; flex-direction: column; gap: 3px; }
+.status-actions { display: none; gap: 3px; flex-wrap: wrap; }
+tr:hover .status-actions { display: flex; }
+.act-btn { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; border: none; cursor: pointer; font-family: inherit; }
+.act-ready { background: rgba(0,200,100,.2); color: var(--green); }
+.act-draft { background: rgba(255,200,0,.15); color: var(--yellow); }
+.act-posted { background: rgba(150,150,150,.2); color: #888; }
+
+/* ── Filter & cal header ── */
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.cal-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold); letter-spacing: 1.5px; }
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.filter-btn { background: var(--grey2); border: 1px solid var(--grey3); border-radius: 4px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: #888; cursor: pointer; font-family: inherit; transition: all .2s; }
+.filter-btn.active { background: var(--gold-bg); border-color: var(--gold-dim); color: var(--gold); }
+
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 48px 20px; color: #555; }
+.empty-state .big { font-size: 40px; margin-bottom: 10px; }
+
+/* ── Week view ── */
+.week-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.week-label { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); letter-spacing: 1.5px; flex: 1; }
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.day-col { background: var(--grey); border: 1px solid var(--grey2); border-radius: var(--radius); overflow: hidden; min-height: 140px; }
+.day-col.today { border-color: var(--gold-dim); }
+.day-header { background: var(--grey2); padding: 8px; text-align: center; }
+.day-col.today .day-header { background: var(--gold-bg); }
+.day-name { font-size: 10px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+.day-num { font-size: 17px; font-weight: 700; }
+.day-col.today .day-num { color: var(--gold); }
+.day-posts { padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+.day-post-card { background: var(--grey2); border-radius: 4px; padding: 5px 7px; font-size: 10px; border-left: 3px solid var(--gold-dim); cursor: pointer; }
+.day-post-card:hover { border-left-color: var(--gold); background: var(--grey3); }
+.day-post-time { color: #777; }
+.day-post-type { color: var(--gold); font-weight: 600; margin-bottom: 1px; }
+.day-post-preview { color: #888; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.day-add-btn { background: transparent; border: 1px dashed #333; border-radius: 4px; padding: 4px; color: #444; cursor: pointer; font-size: 10px; width: 100%; margin-top: 3px; transition: all .2s; }
+.day-add-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+/* ── Automation tab ── */
+.auto-section { background: var(--grey); border: 1px solid var(--grey2); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+.auto-section h3 { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.auto-section h3 .section-icon { font-size: 18px; }
+.webhook-row { display: flex; gap: 8px; }
+.webhook-row input { flex: 1; background: var(--grey2); border: 1px solid var(--grey3); border-radius: 6px; padding: 10px 14px; color: var(--white); font-size: 13px; font-family: monospace; }
+.webhook-row input:focus { outline: none; border-color: var(--gold-dim); }
+.toggle-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; }
+.toggle-label { font-size: 13px; color: #aaa; }
+.toggle { position: relative; width: 42px; height: 22px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-slider { position: absolute; inset: 0; background: var(--grey3); border-radius: 22px; cursor: pointer; transition: .2s; }
+.toggle-slider::before { content: ''; position: absolute; height: 16px; width: 16px; left: 3px; top: 3px; background: var(--white); border-radius: 50%; transition: .2s; }
+.toggle input:checked + .toggle-slider { background: var(--gold); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+.toggle-note { font-size: 11px; color: #555; }
+.next-info { background: var(--black); border: 1px solid var(--grey2); border-radius: 6px; padding: 10px 14px; font-size: 13px; color: #aaa; }
+.next-info strong { color: var(--gold); }
+.trigger-log { background: var(--black); border-radius: 6px; padding: 12px; font-size: 12px; font-family: monospace; max-height: 180px; overflow-y: auto; color: #aaa; margin-top: 12px; border: 1px solid var(--grey2); }
+.log-entry { padding: 3px 0; border-bottom: 1px solid #1a1a1a; }
+.log-entry.ok { color: var(--green); }
+.log-entry.err { color: #ff4d6d; }
+
+/* ── Checklist ── */
+.progress-wrap { margin-bottom: 14px; }
+.progress-bar-bg { background: var(--grey2); border-radius: 4px; height: 6px; overflow: hidden; }
+.progress-bar { height: 6px; background: var(--gold); border-radius: 4px; transition: width .5s; }
+.progress-text { font-size: 11px; color: #666; margin-top: 5px; }
+.checklist { display: flex; flex-direction: column; gap: 7px; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; background: var(--black); border: 1px solid var(--grey2); border-radius: 6px; cursor: pointer; transition: all .2s; }
+.check-item:hover { border-color: var(--gold-dim); }
+.check-item.done { border-color: rgba(0,200,100,.25); background: rgba(0,200,100,.03); }
+.check-box { width: 18px; height: 18px; border: 2px solid #444; border-radius: 4px; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+.check-item.done .check-box { background: var(--green); border-color: var(--green); }
+.check-item.done .check-box::after { content: '✓'; color: var(--black); font-size: 12px; font-weight: 700; }
+.check-title { font-weight: 600; font-size: 13px; color: var(--white); }
+.check-desc { font-size: 12px; color: #666; margin-top: 2px; }
+.check-item.done .check-title,
+.check-item.done .check-desc { color: #444; text-decoration: line-through; }
+
+/* ── Captions tab ── */
+.caption-grid { display: flex; flex-direction: column; gap: 16px; }
+.caption-card { background: var(--grey); border: 1px solid var(--grey2); border-radius: 10px; padding: 18px; }
+.caption-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.caption-box { background: var(--grey2); border-radius: 6px; padding: 14px 16px; font-size: 13px; color: #ddd; line-height: 1.8; white-space: pre-wrap; border-left: 3px solid var(--gold); }
+.caption-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* ── Modal ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: var(--grey); border: 1px solid var(--grey2); border-radius: 12px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--grey2); position: sticky; top: 0; background: var(--grey); z-index: 1; }
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold); letter-spacing: 1.5px; }
+.modal-close { background: transparent; border: none; color: #666; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; }
+.modal-close:hover { color: var(--white); }
+.modal-body { padding: 22px 24px; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid var(--grey2); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ── Form ── */
+.form-row { margin-bottom: 16px; }
+.form-half { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+label { display: block; font-size: 11px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+input[type=text], input[type=date], input[type=url], select, textarea {
+  width: 100%; background: var(--grey2); border: 1px solid var(--grey3); border-radius: 6px;
+  padding: 10px 14px; color: var(--white); font-size: 14px; font-family: inherit; transition: border-color .2s;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold-dim); }
+select option { background: var(--grey); }
+textarea { min-height: 130px; resize: vertical; line-height: 1.7; }
+.time-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.time-pill { background: var(--grey3); border: 1px solid #444; border-radius: 4px; padding: 3px 10px; font-size: 11px; color: #888; cursor: pointer; transition: all .2s; }
+.time-pill:hover { border-color: var(--gold-dim); color: var(--gold); }
+.load-template-link { font-size: 11px; color: var(--gold); cursor: pointer; text-decoration: underline; float: right; }
+.load-template-link:hover { color: #e0b84a; }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--grey); border: 1px solid var(--gold-dim); border-radius: 8px; padding: 12px 20px; font-size: 13px; color: var(--white); z-index: 999; transform: translateY(80px); opacity: 0; transition: all .3s; pointer-events: none; max-width: 320px; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.ok { border-color: var(--green); }
+.toast.err { border-color: var(--red); }
+
+/* ── Tip boxes ── */
+.tip { background: var(--gold-bg); border: 1px solid var(--gold-dim); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #ccc; margin-top: 12px; }
+.tip strong { color: var(--gold); }
+.tip-red { background: rgba(200,16,46,.07); border-color: var(--red); }
+.tip-red strong { color: #ff4d6d; }
+
+/* ── Responsive ── */
+@media (max-width: 660px) {
+  .week-grid { grid-template-columns: repeat(4, 1fr); }
+  .stats-bar { padding: 12px 16px; }
+  .tab-inner { padding: 16px 12px 60px; }
+  .form-half { grid-template-columns: 1fr; }
+  .cal-header { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 440px) {
+  .week-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header>
+  <div>
+    <div class="logo">SAHIL <span>FITNESS</span></div>
+    <div class="header-sub">@sahil_r_fitness · I-BLITZ Fitness Club, Bangalore</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn btn-gold btn-sm" onclick="openModal()">+ Add Post</button>
+    <div class="badge">AUTO-POST</div>
+  </div>
+</header>
+
+<!-- ═══════════════ STATS BAR ═══════════════ -->
+<div class="stats-bar">
+  <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total Posts</div></div>
+  <div class="stat-card s-ready"><div class="stat-num" id="stat-ready">0</div><div class="stat-label">Ready</div></div>
+  <div class="stat-card s-draft"><div class="stat-num" id="stat-draft">0</div><div class="stat-label">Draft</div></div>
+  <div class="stat-card s-posted"><div class="stat-num" id="stat-posted">0</div><div class="stat-label">Posted</div></div>
+</div>
+
+<!-- ═══════════════ TAB NAV ═══════════════ -->
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="calendar" onclick="switchTab('calendar')">📊 Calendar</button>
+  <button class="tab-btn" data-tab="weekview" onclick="switchTab('weekview')">🗓 Week View</button>
+  <button class="tab-btn" data-tab="automation" onclick="switchTab('automation')">⚡ Automation</button>
+  <button class="tab-btn" data-tab="captions" onclick="switchTab('captions')">📝 Captions</button>
+</div>
+
+<!-- ═══════════════ TAB: CALENDAR ═══════════════ -->
+<div id="tab-calendar" class="tab-content active">
+  <div class="tab-inner">
+    <div class="cal-header">
+      <div class="cal-title">Content Calendar</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-gold btn-sm" onclick="openModal()">+ Add Post</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL',this)">All</button>
+      <button class="filter-btn" data-filter="READY" onclick="setFilter('READY',this)">🟢 Ready</button>
+      <button class="filter-btn" data-filter="DRAFT" onclick="setFilter('DRAFT',this)">🟡 Draft</button>
+      <button class="filter-btn" data-filter="POSTED" onclick="setFilter('POSTED',this)">⚫ Posted</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Type</th>
+            <th>Caption</th>
+            <th>Video</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="posts-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: WEEK VIEW ═══════════════ -->
+<div id="tab-weekview" class="tab-content">
+  <div class="tab-inner">
+    <div class="week-nav">
+      <button class="btn btn-ghost btn-sm" onclick="shiftWeek(-1)">← Prev</button>
+      <div class="week-label" id="week-label">Loading…</div>
+      <button class="btn btn-ghost btn-sm" onclick="shiftWeek(0)">Today</button>
+      <button class="btn btn-ghost btn-sm" onclick="shiftWeek(1)">Next →</button>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: AUTOMATION ═══════════════ -->
+<div id="tab-automation" class="tab-content">
+  <div class="tab-inner">
+
+    <!-- Zapier Webhook -->
+    <div class="auto-section">
+      <h3><span class="section-icon">⚡</span> Zapier Webhook URL</h3>
+      <p style="font-size:13px;color:#888;margin-bottom:12px;">
+        In Zapier, create a Zap with <strong style="color:#ccc;">Webhooks by Zapier → Catch Hook</strong> as the trigger.
+        Paste the webhook URL below. When you mark a post as READY and click ⚡, this page sends the post data directly to Zapier.
+      </p>
+      <div class="webhook-row">
+        <input type="url" id="webhook-url-input" placeholder="https://hooks.zapier.com/hooks/catch/…">
+        <button class="btn btn-outline btn-sm" onclick="saveWebhookUrl()">Save</button>
+        <button class="btn btn-ghost btn-sm" onclick="testWebhook()">Test</button>
+      </div>
+      <div class="tip" style="margin-top:12px;">
+        <strong>Webhook payload sent:</strong> post_date, post_time, reel_type, caption, video_link, instagram_account
+      </div>
+    </div>
+
+    <!-- Auto-Scheduler -->
+    <div class="auto-section">
+      <h3><span class="section-icon">🤖</span> Auto-Scheduler</h3>
+      <p style="font-size:13px;color:#888;margin-bottom:8px;">
+        When enabled, this page checks every minute and automatically fires the webhook for any READY post whose scheduled date + time has arrived.
+      </p>
+      <div class="toggle-row">
+        <label class="toggle">
+          <input type="checkbox" id="auto-trigger-toggle" onchange="toggleAutoTrigger(this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label">Enable auto-scheduler</span>
+      </div>
+      <p class="toggle-note">⚠️ This page must remain open in a browser tab for auto-scheduling to work.</p>
+      <div class="next-info" id="next-trigger-info" style="margin-top:12px;">Loading…</div>
+    </div>
+
+    <!-- Trigger Log -->
+    <div class="auto-section">
+      <h3><span class="section-icon">📋</span> Trigger Log</h3>
+      <div class="trigger-log" id="trigger-log">No triggers yet.</div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="clearLog()">Clear Log</button>
+      </div>
+    </div>
+
+    <!-- Setup Checklist -->
+    <div class="auto-section">
+      <h3><span class="section-icon">✅</span> Full Setup Checklist</h3>
+      <div class="progress-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar" id="setup-progress-bar" style="width:0%"></div></div>
+        <div class="progress-text" id="setup-progress-text">0 / 12 steps complete</div>
+      </div>
+      <div class="checklist" id="setup-checklist"></div>
+    </div>
+
+    <div class="tip tip-red">
+      <strong>⚠️ Required:</strong> Your Instagram must be a Business or Creator account linked to a Facebook Page. Personal accounts cannot use automated posting via API.
+      Convert free: Instagram Settings → Account → Switch to Professional Account.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: CAPTIONS ═══════════════ -->
+<div id="tab-captions" class="tab-content">
+  <div class="tab-inner">
+    <div class="cal-header">
+      <div class="cal-title">Caption Templates</div>
+      <div style="font-size:12px;color:#666;">Click "Use in Post" to open the editor pre-filled</div>
+    </div>
+    <div class="caption-grid" id="captions-container"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL: ADD / EDIT POST ═══════════════ -->
+<div id="modal-post" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">ADD POST</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-half">
+        <div>
+          <label>Post Date</label>
+          <input type="date" id="f-date">
+        </div>
+        <div>
+          <label>Post Time</label>
+          <input type="text" id="f-time" placeholder="07:00 AM">
+          <div class="time-pills">
+            <span class="time-pill" onclick="setTime('06:30 AM')">6:30 AM</span>
+            <span class="time-pill" onclick="setTime('07:00 AM')">7:00 AM</span>
+            <span class="time-pill" onclick="setTime('12:00 PM')">12 PM</span>
+            <span class="time-pill" onclick="setTime('07:00 PM')">7:00 PM</span>
+            <span class="time-pill" onclick="setTime('08:00 PM')">8:00 PM</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-half">
+        <div>
+          <label>Reel Type</label>
+          <select id="f-type">
+            <option>Workout Tip</option>
+            <option>Client Result</option>
+            <option>HIIT Demo</option>
+            <option>InBody Tip</option>
+            <option>Nutrition</option>
+            <option>Motivational</option>
+            <option>Exercise Demo</option>
+            <option>Q&amp;A</option>
+          </select>
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="f-status">
+            <option value="DRAFT">DRAFT</option>
+            <option value="READY">READY</option>
+            <option value="POSTED">POSTED</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Caption <span class="load-template-link" onclick="loadTemplate()">↓ Load template</span></label>
+        <textarea id="f-caption" placeholder="Enter your Instagram caption here…"></textarea>
+      </div>
+      <div class="form-row">
+        <label>Video Link (Google Drive URL)</label>
+        <input type="url" id="f-video" placeholder="https://drive.google.com/file/…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="savePost()">Save Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- ═══════════════ SCRIPT ═══════════════ -->
+<script>
+// ─── Constants ───────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'sf_posts_v2';
+const CONFIG_KEY  = 'sf_config_v2';
+const LOG_KEY     = 'sf_logs_v2';
+
+const CAPTION_TEMPLATES = {
+  'Workout Tip':
+`3 mistakes that are KILLING your gains 🔥
+
+Fix these NOW and watch your results change in weeks.
+
+1️⃣ Not tracking progressive overload
+2️⃣ Skipping warm-up
+3️⃣ Copying random workouts off Instagram
+
+Train SMART. Train with PURPOSE.
+
+📍 I-BLITZ Fitness Club, Bangalore
+📲 DM "TRAIN" to get your personalised plan
+☎️ +91 70155 52731
+
+#SahilFitness #IBlitz #BangaloreFitness #FitnessCoach #WorkoutTips #GymMotivation #PersonalTrainer`,
+
+  'Client Result':
+`She came in with zero confidence. Now she's unstoppable. 💪
+
+8 weeks. 6kg down. Energy through the roof.
+
+This is what happens when you have the RIGHT plan + the RIGHT coach.
+
+Results like this start with ONE decision 👇
+📲 DM "RESULTS" and let's talk
+
+📍 I-BLITZ Fitness Club, Bangalore
+☎️ +91 70155 52731
+
+#Transformation #FatLoss #WomenFitness #SahilFitness #IBlitz #BangaloreFit #FitnessJourney`,
+
+  'HIIT Demo':
+`Try this 10-min HIIT workout at home 🔥
+
+No equipment needed. All you need is 10 minutes and the will to PUSH.
+
+🔥 Round 1 — Burpees × 10
+🔥 Round 2 — Jump Squats × 15
+🔥 Round 3 — Mountain Climbers × 20
+🔥 Round 4 — Push-ups × 12
+
+30 sec rest between rounds. Do 3 rounds total.
+
+Save this for your next home workout!
+
+📲 DM "HIIT" for a full home workout programme
+📍 I-BLITZ Fitness Club, Bangalore
+
+#HIIT #HomeWorkout #SahilFitness #BangaloreFitness #FitnessMotivation`,
+
+  'InBody Tip':
+`Your weighing scale is LYING to you. 😤
+
+Weight can go UP while fat goes DOWN.
+You could be "lighter" but FATTER.
+
+That's why I use InBody Assessment at I-BLITZ —
+it shows EXACTLY:
+✅ Body Fat %
+✅ Muscle Mass
+✅ Visceral Fat Level
+✅ Metabolic Age
+
+Stop guessing. Start KNOWING.
+
+📲 DM "INBODY" to book your scan
+📍 I-BLITZ Fitness Club, Bangalore
+
+#InBody #BodyComposition #FitnessScience #SahilFitness #BangaloreFitness #FatLoss`,
+
+  'Nutrition':
+`You can't out-train a bad diet. 🥗
+
+Here's what I eat in a day to stay lean and build muscle:
+
+🌅 Morning: 4 egg whites + oats + banana
+☀️ Pre-workout: Whey protein + black coffee
+🍽️ Lunch: Rice + dal + grilled chicken + salad
+🌆 Evening: Peanut butter + apple
+🌙 Dinner: Paneer/fish + veggies + chapati
+
+Nutrition doesn't have to be complicated. Keep it CONSISTENT.
+
+📲 DM "DIET" for a personalised nutrition plan
+📍 I-BLITZ Fitness Club, Bangalore
+
+#Nutrition #DietPlan #SahilFitness #BangaloreFitness #HealthyEating #FitnessGoals`,
+
+  'Motivational':
+`The hardest part is starting. The rest is just showing up. 💪
+
+Every champion was once a beginner who refused to give up.
+
+You don't need the perfect time.
+You don't need the perfect plan.
+You just need to START.
+
+One workout changes your mood.
+One week changes your habits.
+One month changes your body.
+One year changes your life. 🔥
+
+📲 Ready to start? DM me "START"
+📍 I-BLITZ Fitness Club, Bangalore
+
+#Motivation #FitnessMotivation #SahilFitness #GymLife #BangaloreFitness #Mindset`,
+};
+
+const SETUP_STEPS = [
+  { id:'s1',  title:'Create Google Sheet',            desc:'Create a sheet titled "Sahil Fitness — Reels Calendar" with 6 column headers: Post Date, Post Time, Reel Type, Caption, Video Link, Status.' },
+  { id:'s2',  title:'Connect Google Sheets to Zapier',desc:'Zapier → New Zap → Trigger: Google Sheets → "New or Updated Spreadsheet Row".' },
+  { id:'s3',  title:'Add Filter step in Zapier',      desc:'Add Filter step: Status (Column F) Exactly Matches "READY".' },
+  { id:'s4',  title:'Create Zernio account',          desc:'Sign up at zernio.com and connect your @sahil_r_fitness Instagram account.' },
+  { id:'s5',  title:'Connect Zernio in Zapier',       desc:'Add Action: Zernio → Create Instagram Reel. Connect your Zernio account.' },
+  { id:'s6',  title:'Map fields in Zernio',           desc:'Map: Video URL → Column E, Caption → Column D, Schedule → Col A + B, Account → @sahil_r_fitness.' },
+  { id:'s7',  title:'Add Update Row step',            desc:'Final Zapier step: Google Sheets → Update Row → change Column F to POSTED.' },
+  { id:'s8',  title:'Test the Zap end-to-end',        desc:'Add a test row with Status=READY, run the Zap, verify the post reaches Zernio.' },
+  { id:'s9',  title:'Turn on the Zap',               desc:'Enable the Zap. Verify it shows as ON in Zapier dashboard.' },
+  { id:'s10', title:'Configure webhook URL here',     desc:'Paste your Zapier Catch Hook URL in the field above to trigger posts from this page.' },
+  { id:'s11', title:'Switch Instagram to Professional',desc:'Instagram Settings → Account → Switch to Professional Account (Creator or Business).' },
+  { id:'s12', title:'Schedule first week of content', desc:'Add at least 4 posts in Calendar, mark them READY, and let the system run.' },
+];
+
+const DEFAULT_POSTS = [
+  { id:'p1', date:'2026-06-17', time:'07:00 AM', type:'Workout Tip',  caption:CAPTION_TEMPLATES['Workout Tip'],  videoLink:'', status:'READY'  },
+  { id:'p2', date:'2026-06-19', time:'06:30 AM', type:'Client Result', caption:CAPTION_TEMPLATES['Client Result'],videoLink:'', status:'READY'  },
+  { id:'p3', date:'2026-06-21', time:'08:00 AM', type:'HIIT Demo',     caption:CAPTION_TEMPLATES['HIIT Demo'],    videoLink:'', status:'DRAFT'  },
+  { id:'p4', date:'2026-06-23', time:'07:00 AM', type:'InBody Tip',    caption:CAPTION_TEMPLATES['InBody Tip'],   videoLink:'', status:'POSTED' },
+];
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let posts       = [];
+let config      = { webhookUrl:'', autoTrigger:false, setupSteps:{} };
+let triggerLogs = [];
+let editingId   = null;
+let activeTab   = 'calendar';
+let filterStatus = 'ALL';
+let weekOffset  = 0;
+let schedulerTimer = null;
+
+// ─── Utils ────────────────────────────────────────────────────────────────────
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y.slice(2)}`;
+}
+
+function truncate(s, n) { return s && s.length > n ? s.slice(0,n) + '…' : (s||''); }
+
+function to24(t) {
+  if (!t) return '00:00';
+  const [time, mod] = t.trim().split(' ');
+  let [h,m] = time.split(':').map(Number);
+  if (mod === 'PM' && h !== 12) h += 12;
+  if (mod === 'AM' && h === 12) h = 0;
+  return `${String(h).padStart(2,'0')}:${String(m||0).padStart(2,'0')}`;
+}
+
+function typeClass(t) {
+  return ({
+    'Workout Tip':'t-workout','Client Result':'t-client','HIIT Demo':'t-hiit',
+    'InBody Tip':'t-inbody','Nutrition':'t-nutrition','Motivational':'t-motivational',
+  })[t] || 't-default';
+}
+
+function statusClass(s) { return ({READY:'s-ready',DRAFT:'s-draft',POSTED:'s-posted'})[s]||'s-draft'; }
+
+function getWeekDates(offset) {
+  const now = new Date();
+  const dow = now.getDay();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - (dow===0?6:dow-1) + offset*7);
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(monday); d.setDate(monday.getDate()+i);
+    return d.toISOString().slice(0,10);
+  });
+}
+
+// ─── Data ─────────────────────────────────────────────────────────────────────
+function loadData() {
+  try {
+    const sp = localStorage.getItem(STORAGE_KEY);
+    posts = sp ? JSON.parse(sp) : JSON.parse(JSON.stringify(DEFAULT_POSTS));
+    const sc = localStorage.getItem(CONFIG_KEY);
+    if (sc) config = { ...config, ...JSON.parse(sc) };
+    const sl = localStorage.getItem(LOG_KEY);
+    if (sl) triggerLogs = JSON.parse(sl);
+  } catch(e) {
+    posts = JSON.parse(JSON.stringify(DEFAULT_POSTS));
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  localStorage.setItem(CONFIG_KEY,  JSON.stringify(config));
+  localStorage.setItem(LOG_KEY,     JSON.stringify(triggerLogs.slice(-100)));
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderStats();
+  if (activeTab === 'calendar')   renderTable();
+  if (activeTab === 'weekview')   renderWeekView();
+  if (activeTab === 'automation') renderAutomation();
+  if (activeTab === 'captions')   renderCaptions();
+}
+
+function renderStats() {
+  document.getElementById('stat-total').textContent  = posts.length;
+  document.getElementById('stat-ready').textContent  = posts.filter(p=>p.status==='READY').length;
+  document.getElementById('stat-draft').textContent  = posts.filter(p=>p.status==='DRAFT').length;
+  document.getElementById('stat-posted').textContent = posts.filter(p=>p.status==='POSTED').length;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('posts-tbody');
+  let list = [...posts];
+  if (filterStatus !== 'ALL') list = list.filter(p => p.status === filterStatus);
+  list.sort((a,b) => {
+    const da = new Date(a.date + 'T' + to24(a.time));
+    const db = new Date(b.date + 'T' + to24(b.time));
+    return da - db;
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+      <div class="big">📭</div>
+      <div>No posts${filterStatus!=='ALL'?' with status "'+filterStatus+'"':' yet'}.</div>
+      <br><button class="btn btn-gold btn-sm" onclick="openModal()">+ Add your first post</button>
+    </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(p => {
+    const isReady = p.status === 'READY';
+    const vl = p.videoLink ? `<a href="${escHtml(p.videoLink)}" target="_blank" class="link-pill">🔗 View</a>` : `<span class="no-link">—</span>`;
+    return `<tr>
+      <td class="col-date">${formatDate(p.date)}</td>
+      <td style="white-space:nowrap;color:#aaa;font-size:12px;">${escHtml(p.time)}</td>
+      <td><span class="type-badge ${typeClass(p.type)}">${escHtml(p.type)}</span></td>
+      <td class="col-caption" title="${escAttr(p.caption)}">${escHtml(truncate(p.caption,55))}</td>
+      <td>${vl}</td>
+      <td>
+        <div class="status-group">
+          <span class="col-status ${statusClass(p.status)}">${p.status}</span>
+          <div class="status-actions">
+            ${p.status!=='READY'  ?`<button class="act-btn act-ready"  onclick="setStatus('${p.id}','READY')">READY</button>`:''}
+            ${p.status!=='DRAFT'  ?`<button class="act-btn act-draft"  onclick="setStatus('${p.id}','DRAFT')">DRAFT</button>`:''}
+            ${p.status!=='POSTED' ?`<button class="act-btn act-posted" onclick="setStatus('${p.id}','POSTED')">POSTED</button>`:''}
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="Edit"        onclick="openModal('${p.id}')">✏️</button>
+          <button class="icon-btn${isReady?'':' off'}" title="Send to Zapier" onclick="manualTrigger('${p.id}')">⚡</button>
+          <button class="icon-btn icon-btn-del" title="Delete" onclick="deletePost('${p.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderWeekView() {
+  const dates = getWeekDates(weekOffset);
+  const DAY_NAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const today = todayStr();
+  const [,sm,sd] = dates[0].split('-');
+  const [,em,ed] = dates[6].split('-');
+  document.getElementById('week-label').textContent = `${sd}/${sm} — ${ed}/${em}`;
+
+  document.getElementById('week-grid').innerHTML = dates.map((date,i) => {
+    const dayPosts = posts.filter(p=>p.date===date).sort((a,b)=>to24(a.time).localeCompare(to24(b.time)));
+    const [,,d] = date.split('-');
+    return `<div class="day-col${date===today?' today':''}">
+      <div class="day-header">
+        <div class="day-name">${DAY_NAMES[i]}</div>
+        <div class="day-num">${d}</div>
+      </div>
+      <div class="day-posts">
+        ${dayPosts.map(p=>`
+          <div class="day-post-card" onclick="openModal('${p.id}')">
+            <div class="day-post-time">${escHtml(p.time)}</div>
+            <div class="day-post-type">${escHtml(p.type)}</div>
+            <div class="day-post-preview">${escHtml(truncate(p.caption,32))}</div>
+            <div style="margin-top:3px;"><span class="col-status ${statusClass(p.status)}" style="font-size:9px;padding:1px 5px;">${p.status}</span></div>
+          </div>`).join('')}
+        <button class="day-add-btn" onclick="openModalWithDate('${date}')">+ Add</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAutomation() {
+  document.getElementById('webhook-url-input').value = config.webhookUrl || '';
+  document.getElementById('auto-trigger-toggle').checked = config.autoTrigger;
+  renderNextTrigger();
+  renderTriggerLog();
+  renderChecklist();
+}
+
+function renderNextTrigger() {
+  const el = document.getElementById('next-trigger-info');
+  const ready = posts.filter(p=>p.status==='READY').sort((a,b)=>{
+    return new Date(a.date+'T'+to24(a.time)) - new Date(b.date+'T'+to24(b.time));
+  });
+  if (!ready.length) { el.innerHTML = '<span style="color:#555;">No posts marked as READY.</span>'; return; }
+  const n = ready[0];
+  const status = config.autoTrigger ? '🟢 auto-trigger ON' : '🔴 auto-trigger OFF';
+  el.innerHTML = `<strong>Next:</strong> ${escHtml(n.type)} on ${formatDate(n.date)} at ${escHtml(n.time)} — ${status}`;
+}
+
+function renderTriggerLog() {
+  const el = document.getElementById('trigger-log');
+  if (!triggerLogs.length) { el.innerHTML = '<span style="color:#555;font-style:italic;">No webhook triggers yet. Mark a post READY and click ⚡ to test.</span>'; return; }
+  el.innerHTML = [...triggerLogs].reverse().slice(0,30).map(l =>
+    `<div class="log-entry ${l.ok?'ok':'err'}">${escHtml(l.time)} — ${l.ok?'✅':'❌'} ${escHtml(l.msg)}</div>`
+  ).join('');
+}
+
+function renderChecklist() {
+  document.getElementById('setup-checklist').innerHTML = SETUP_STEPS.map(s => {
+    const done = !!config.setupSteps[s.id];
+    return `<div class="check-item${done?' done':''}" onclick="toggleStep('${s.id}')">
+      <div class="check-box"></div>
+      <div>
+        <div class="check-title">${escHtml(s.title)}</div>
+        <div class="check-desc">${escHtml(s.desc)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const done = SETUP_STEPS.filter(s=>config.setupSteps[s.id]).length;
+  document.getElementById('setup-progress-bar').style.width = `${(done/SETUP_STEPS.length*100).toFixed(0)}%`;
+  document.getElementById('setup-progress-text').textContent = `${done} / ${SETUP_STEPS.length} steps complete`;
+}
+
+function renderCaptions() {
+  document.getElementById('captions-container').innerHTML = Object.entries(CAPTION_TEMPLATES).map(([type, text]) => `
+    <div class="caption-card">
+      <div class="caption-card-header">
+        <span class="type-badge ${typeClass(type)}">${escHtml(type)}</span>
+        <div class="caption-actions">
+          <button class="btn btn-outline btn-sm" onclick="copyCaption(${JSON.stringify(text)})">Copy</button>
+          <button class="btn btn-gold btn-sm" onclick="openModalWithCaption(${JSON.stringify(type)})">Use in Post</button>
+        </div>
+      </div>
+      <div class="caption-box">${escHtml(text)}</div>
+    </div>`).join('');
+}
+
+// ─── Escape helpers ───────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) { return escHtml(s).replace(/'/g,'&#39;'); }
+
+// ─── Modal ────────────────────────────────────────────────────────────────────
+function openModal(id = null) {
+  editingId = id;
+  const p = id ? posts.find(x=>x.id===id) : null;
+  document.getElementById('modal-title').textContent = id ? 'EDIT POST' : 'ADD POST';
+  document.getElementById('f-date').value    = p ? p.date      : todayStr();
+  document.getElementById('f-time').value    = p ? p.time      : '07:00 AM';
+  document.getElementById('f-type').value    = p ? p.type      : 'Workout Tip';
+  document.getElementById('f-caption').value = p ? p.caption   : '';
+  document.getElementById('f-video').value   = p ? p.videoLink : '';
+  document.getElementById('f-status').value  = p ? p.status    : 'DRAFT';
+  document.getElementById('modal-post').classList.add('open');
+}
+
+function openModalWithDate(date) { openModal(null); document.getElementById('f-date').value = date; }
+
+function openModalWithCaption(type) {
+  openModal(null);
+  document.getElementById('f-type').value = type;
+  document.getElementById('f-caption').value = CAPTION_TEMPLATES[type] || '';
+}
+
+function closeModal() {
+  document.getElementById('modal-post').classList.remove('open');
+  editingId = null;
+}
+
+function savePost() {
+  const date    = document.getElementById('f-date').value;
+  const time    = document.getElementById('f-time').value.trim() || '07:00 AM';
+  const type    = document.getElementById('f-type').value;
+  const caption = document.getElementById('f-caption').value.trim();
+  const video   = document.getElementById('f-video').value.trim();
+  const status  = document.getElementById('f-status').value;
+
+  if (!date)    { toast('Please select a date', 'err'); return; }
+  if (!caption) { toast('Caption is required', 'err'); return; }
+
+  if (editingId) {
+    const idx = posts.findIndex(p=>p.id===editingId);
+    if (idx >= 0) posts[idx] = { ...posts[idx], date, time, type, caption, videoLink:video, status };
+  } else {
+    posts.push({ id:uid(), date, time, type, caption, videoLink:video, status });
+  }
+
+  saveData(); renderAll(); closeModal();
+  toast(editingId ? 'Post updated!' : 'Post added!', 'ok');
+}
+
+// ─── CRUD ─────────────────────────────────────────────────────────────────────
+function deletePost(id) {
+  if (!confirm('Delete this post?')) return;
+  posts = posts.filter(p=>p.id!==id);
+  saveData(); renderAll();
+  toast('Post deleted');
+}
+
+function setStatus(id, status) {
+  const p = posts.find(x=>x.id===id);
+  if (!p) return;
+  p.status = status;
+  saveData(); renderAll();
+  toast(`Status → ${status}`, 'ok');
+}
+
+function toggleStep(id) {
+  config.setupSteps[id] = !config.setupSteps[id];
+  saveData(); renderChecklist();
+}
+
+// ─── Webhook ──────────────────────────────────────────────────────────────────
+function saveWebhookUrl() {
+  config.webhookUrl = document.getElementById('webhook-url-input').value.trim();
+  saveData(); renderNextTrigger();
+  toast('Webhook URL saved!', 'ok');
+}
+
+function testWebhook() {
+  if (!config.webhookUrl) { toast('Enter a webhook URL first', 'err'); return; }
+  sendWebhook({
+    post_date:'TEST', post_time:'TEST', reel_type:'Test', caption:'🧪 Test from Sahil Fitness Auto-Post System',
+    video_link:'', instagram_account:'@sahil_r_fitness', is_test:true
+  }, 'Test webhook');
+}
+
+async function manualTrigger(id) {
+  const p = posts.find(x=>x.id===id);
+  if (!p) return;
+  if (p.status !== 'READY') { toast('Post must be READY to trigger', 'err'); return; }
+  if (!config.webhookUrl)   { toast('No webhook URL — add one in the Automation tab', 'err'); return; }
+  await fireWebhook(p);
+}
+
+async function fireWebhook(p) {
+  const payload = {
+    post_date: p.date, post_time: p.time, reel_type: p.type,
+    caption: p.caption, video_link: p.videoLink, instagram_account: '@sahil_r_fitness',
+  };
+  const ok = await sendWebhook(payload, `${p.type} (${formatDate(p.date)} ${p.time})`);
+  if (ok) { p.status = 'POSTED'; saveData(); renderAll(); }
+}
+
+async function sendWebhook(payload, label) {
+  const time = new Date().toLocaleTimeString();
+  try {
+    await fetch(config.webhookUrl, { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload), mode:'no-cors' });
+    triggerLogs.push({ time, ok:true,  msg:`Triggered: ${label}` });
+    toast(`⚡ Sent to Zapier: ${label}`, 'ok');
+    saveData(); if (activeTab==='automation') renderTriggerLog();
+    return true;
+  } catch(e) {
+    triggerLogs.push({ time, ok:false, msg:`Failed: ${label} — ${e.message}` });
+    toast(`Webhook error: ${e.message}`, 'err');
+    saveData(); if (activeTab==='automation') renderTriggerLog();
+    return false;
+  }
+}
+
+function clearLog() { triggerLogs = []; saveData(); renderTriggerLog(); toast('Log cleared'); }
+
+// ─── Auto-scheduler ───────────────────────────────────────────────────────────
+function toggleAutoTrigger(enabled) {
+  config.autoTrigger = enabled;
+  saveData();
+  if (enabled) { startScheduler(); toast('Auto-scheduler ON — keep this tab open!', 'ok'); }
+  else         { stopScheduler();  toast('Auto-scheduler OFF'); }
+  renderNextTrigger();
+}
+
+function startScheduler() {
+  stopScheduler();
+  checkSchedule();
+  schedulerTimer = setInterval(checkSchedule, 60000);
+}
+
+function stopScheduler() {
+  if (schedulerTimer) { clearInterval(schedulerTimer); schedulerTimer = null; }
+}
+
+function checkSchedule() {
+  if (!config.webhookUrl || !config.autoTrigger) return;
+  const now     = new Date();
+  const today   = now.toISOString().slice(0,10);
+  const nowMins = now.getHours()*60 + now.getMinutes();
+  posts.filter(p => {
+    if (p.status !== 'READY' || p.date !== today) return false;
+    const [h,m] = to24(p.time).split(':').map(Number);
+    return Math.abs(h*60+m - nowMins) <= 1;
+  }).forEach(p => fireWebhook(p));
+}
+
+// ─── Export ───────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Post Date','Post Time','Reel Type','Caption','Video Link','Status']];
+  [...posts].sort((a,b)=>new Date(a.date)-new Date(b.date))
+    .forEach(p => rows.push([p.date, p.time, p.type, p.caption, p.videoLink, p.status]));
+  const csv = rows.map(r => r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'sahil_fitness_reels_calendar.csv'; a.click();
+  URL.revokeObjectURL(url);
+  toast('CSV exported! Import into Google Sheets.', 'ok');
+}
+
+// ─── Misc helpers ─────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id==='tab-'+tab));
+  renderAll();
+}
+
+function setFilter(status, btn) {
+  filterStatus = status;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function shiftWeek(dir) {
+  weekOffset = dir === 0 ? 0 : weekOffset + dir;
+  renderWeekView();
+}
+
+function setTime(t) { document.getElementById('f-time').value = t; }
+
+function loadTemplate() {
+  const type = document.getElementById('f-type').value;
+  const tpl  = CAPTION_TEMPLATES[type];
+  if (tpl) { document.getElementById('f-caption').value = tpl; toast('Template loaded', 'ok'); }
+  else      { toast('No template for this type', 'err'); }
+}
+
+function copyCaption(text) {
+  navigator.clipboard.writeText(text)
+    .then(()=>toast('Caption copied!','ok'))
+    .catch(()=>{
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      toast('Caption copied!','ok');
+    });
+}
+
+let _toastTimer;
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(()=>{ el.className='toast'; }, 3200);
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+function init() {
+  loadData();
+  renderAll();
+  if (config.autoTrigger && config.webhookUrl) startScheduler();
+
+  document.getElementById('modal-post').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-post')) closeModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
